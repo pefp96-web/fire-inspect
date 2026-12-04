@@ -1,7 +1,7 @@
 /* 오프라인용 서비스워커: 지하 기계실처럼 인터넷이 끊겨도 1~3단계 화면이 열리게 한다.
    화면·스크립트는 '인터넷 먼저, 안 되면 저장본', 글꼴 같은 외부 파일은 '저장본 먼저'. */
-var CACHE='fi-v3';
-var CORE=['./','index.html','inspect.html','report.html','app.css?v=3','report.css?v=3',
+var CACHE='fi-v4';
+var CORE=['./','index.html','inspect.html','report.html','app.css?v=3','report.css?v=4',
   'rules.js','app.js?v=3','inspect-data.js?v=2','inspect.js?v=3','report.js?v=3',
   'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css'];
 self.addEventListener('install',function(e){
