@@ -80,12 +80,18 @@ $('recList').addEventListener('click',function(e){
 });
 
 /* ---------- 점검 화면 ---------- */
-var cur=null, saveT=null;
+var cur=null, saveT=null, prevRec=null;
+/* 4단계: 같은 건물의 바로 전 점검 기록(점검일·만든 시각 기준)을 찾아 그 불량 항목을 '지난 불량'으로 보여 준다. 값은 채우지 않는다. */
+function findPrev(list,rec){ return (list||[]).filter(function(r){ return r.bid===rec.bid&&r.id!==rec.id&&((r.date||'')<(rec.date||'')||((r.date||'')===(rec.date||'')&&(r.created||'')<(rec.created||''))); })
+  .sort(function(a,b){ return (b.date||'').localeCompare(a.date||'')||(b.created||'').localeCompare(a.created||''); })[0]||null; }
+function prevX(c){ var r=prevRec&&prevRec.res[c]; return r&&r.v==='X'?r:null; }
+function prevSt(c){ var p=prevRec&&prevRec.rep&&prevRec.rep[c]; return p&&p.st?p.st:'미조치'; }
 function save(){ cur.updated=new Date().toISOString(); $('saveState').textContent='저장 중…'; clearTimeout(saveT);
   saveT=setTimeout(function(){ putRec(cur).then(function(){ $('saveState').textContent='기기에 저장됨 '+new Date().toLocaleTimeString('ko-KR'); }); },250); }
-function openRun(rec){
+function openRun(rec){ allRecs().then(function(list){ prevRec=findPrev(list,rec); openRun2(rec); }); }
+function openRun2(rec){
   cur=rec; $('secHome').hidden=true; $('startForm').hidden=true; $('secRun').hidden=false;
-  $('runInfo').innerHTML='<strong>'+esc(rec.bname)+'</strong> · '+esc(useName(rec.buse))+' · '+TYPE[rec.type]+' · 점검일 '+esc(rec.date)+(rec.who?' · '+esc(rec.who):'');
+  $('runInfo').innerHTML='<strong>'+esc(rec.bname)+'</strong> · '+esc(useName(rec.buse))+' · '+TYPE[rec.type]+' · 점검일 '+esc(rec.date)+(rec.who?' · '+esc(rec.who):'')+prevSum();
   $('eqChips').innerHTML=rec.eq.map(function(k){return '<a class="chip" href="#eq-'+k+'" data-k="'+k+'">'+esc(EQ[k].name)+' <span id="chip-'+k+'"></span></a>';}).join('');
   $('eqWrap').innerHTML=rec.eq.map(function(k,ix){ return '<details class="card eq" id="eq-'+k+'" data-k="'+k+'"'+(ix===0?' open':'')+'><summary><span class="eq-name">'+esc(EQ[k].name)+'</span><span class="eq-st" id="st-'+k+'"></span></summary><div class="eq-body"></div></details>'; }).join('');
   rec.eq.forEach(function(k,ix){ if(ix===0) fillEqBody(k); });
@@ -104,9 +110,13 @@ function fillEqBody(k){
   el.innerHTML=h;
   el.querySelectorAll('.it').forEach(function(li){ paintItem(li); });
 }
+function prevSum(){ if(!prevRec) return ''; var xs=Object.keys(prevRec.res||{}).filter(function(c){return prevRec.res[c]&&prevRec.res[c].v==='X';}), d=xs.filter(function(c){return prevSt(c)==='완료';}).length;
+  return '<span class="prev-x prev-sum">'+PSVG+'지난 점검('+esc(prevRec.date)+') 불량 '+xs.length+'건 · 보수 완료 '+d+'건'+(xs.length?' · 해당 항목 옆에 \'지난 불량\'으로 표시':'')+'</span>'; }
+var PSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2"/></svg>';
+function prevHtml(c){ var r=prevX(c); if(!r) return ''; return '<p class="prev-x">'+PSVG+'<span><strong>지난 불량</strong>('+esc(prevRec.date)+'): '+(r.note?esc(r.note):'불량 내용 미입력')+' · 보수 '+esc(prevSt(c))+'</span></p>'; }
 function itemHtml(k,it){
   var c=it[0];
-  return '<li class="it" data-c="'+c+'" data-k="'+k+'"><div class="it-h"><span class="it-no">'+c+'</span>'+(it[2]===1?'<span class="tag t-chk">● 종합</span>':'')+'<span class="it-st"></span></div><p class="it-t" id="t-'+c+'">'+esc(it[1])+'</p>'+
+  return '<li class="it" data-c="'+c+'" data-k="'+k+'"><div class="it-h"><span class="it-no">'+c+'</span>'+(it[2]===1?'<span class="tag t-chk">● 종합</span>':'')+'<span class="it-st"></span></div><p class="it-t" id="t-'+c+'">'+esc(it[1])+'</p>'+prevHtml(c)+
     '<div class="seg" role="group" aria-labelledby="t-'+c+'"><button type="button" class="seg-b v-o" data-v="O" aria-pressed="false">'+SVG.ok+'O 양호</button><button type="button" class="seg-b v-x" data-v="X" aria-pressed="false">'+SVG.ng+'X 불량</button><button type="button" class="seg-b v-na" data-v="NA" aria-pressed="false">'+SVG.na+'해당없음</button></div>'+
     '<div class="defect" hidden><label for="d-'+c+'">불량 내용</label><input type="text" id="d-'+c+'" class="d-note" list="dlDefect" placeholder="눌러서 자주 쓰는 문구 고르기 또는 직접 입력">'+
     '<div class="btn-row"><label class="btn" for="p-'+c+'">'+SVG.cam+'사진 찍기</label><input type="file" id="p-'+c+'" class="sr-only p-in" accept="image/*" capture="environment"></div><div class="thumbs"></div></div></li>';
@@ -177,7 +187,7 @@ $('btnBackup').addEventListener('click',function(){
   var st=$('bkState'); st.className='ok'; st.textContent='백업 파일 만드는 중…';
   Promise.all([allRecs(),allPhotos()]).then(function(r){ var recs=r[0]||[], phs=r[1]||[];
     if(!recs.length){ st.textContent='백업할 점검 기록이 없습니다.'; return; }
-    return Promise.all(phs.map(function(p){ return b2u(p.blob).then(function(d){ return {id:p.id,rec:p.rec,code:p.code,at:p.at,data:d}; }); })).then(function(pp){
+    return Promise.all(phs.map(function(p){ return b2u(p.blob).then(function(d){ return {id:p.id,rec:p.rec,code:p.code,kind:p.kind,at:p.at,data:d}; }); })).then(function(pp){
       var bids=recs.map(function(x){return x.bid;}), extra={};
       recs.forEach(function(x){ var e=extraOf(x.id); for(var k in e) extra[k]=e[k]; });
       var out={app:'fire-inspect',kind:'backup',version:1,exported:new Date().toISOString(),buildings:blds().filter(function(b){return bids.indexOf(b.id)>=0;}),records:recs,photos:pp,extra:extra};
@@ -197,7 +207,7 @@ $('bkIn').addEventListener('change',function(){
           if(ids.indexOf(rec.id)>=0 && !confirm('같은 점검 기록이 이미 있습니다: '+rec.bname+' · '+rec.date+'\n백업 내용으로 덮어쓸까요? (취소를 누르면 건너뜁니다)')){ skip++; return; }
           return delRec(rec.id).then(function(){ return putRec(rec); }).then(function(){
             var ps=(j.photos||[]).filter(function(p){return p.rec===rec.id;});
-            return Promise.all(ps.map(function(p){ return putPhoto({id:p.id,rec:p.rec,code:p.code,at:p.at,blob:u2b(p.data)}); }));
+            return Promise.all(ps.map(function(p){ var o={id:p.id,rec:p.rec,code:p.code,at:p.at,blob:u2b(p.data)}; if(p.kind) o.kind=p.kind; return putPhoto(o); }));
           }).then(function(){ var ex=j.extra||{}; ['fi-rep-','fi-plan-'].forEach(function(pf){ if(ex[pf+rec.id]!=null) localStorage.setItem(pf+rec.id,ex[pf+rec.id]); }); done++; });
         }); });
       return chain.then(function(){

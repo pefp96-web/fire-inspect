@@ -102,6 +102,58 @@ function planSheet(rec,b,x){
     '<p class="foot">완료 기간은 소방본부장·소방서장이 정해 통보합니다(시행규칙 제23조제5항: 수리·정비 보고일부터 10일, 철거·교체 20일 이내). 완료하면 10일 이내 별지 제11호서식 이행완료 보고서에 건별 전·후 사진을 첨부해 보고합니다(같은 조 제6항).</p>');
 }
 
+/* ---------- 이행완료 보고서(시행규칙 별지 제11호서식)
+   대조 원문: 법제처 국가법령정보센터 「소방시설 설치 및 관리에 관한 법률 시행규칙」
+   [시행 2026. 12. 4.] [행정안전부령 제656호, 2026. 12. 4., 일부개정] 별지 제11호서식(첨부 PDF flSeq=172270211), 대조일 2026-12-04.
+   칸: 특정소방대상물(명칭·구분·관계인·소방안전관리자·소재지) / 소방공사업체(업체명·사업자번호·대표이사·소재지) /
+   이행완료사항(이행조치 내용·이행조치 일자) / 제출 문구(원문대로 법 제23조제4항·시행규칙 제23조제6항) / 첨부서류 2개 / 유의 사항.
+   4단계에서 '완료'로 누른 항목만 옮긴다. 빈 값은 '미입력'. */
+var F11='「소방시설 설치 및 관리에 관한 법률 시행규칙」 별지 제11호서식(시행 2026. 12. 4., 행정안전부령 제656호 수록본, 법제처 국가법령정보센터 체부 원문 2026-12-04 대조)';
+function repOf(rec,c){ var p=(rec.rep||{})[c]; return p||{}; }
+function stOf(rec,c){ return repOf(rec,c).st||'미조치'; }
+function doneSheet(rec,b,x){
+  var defs=defsOf(rec), P=loadPlan(), done=defs.filter(function(d){ return stOf(rec,d.c)==='완료'; }), left=defs.length-done.length;
+  var rows=done.map(function(d){ var p=repOf(rec,d.c), s=p.s||(P[d.c]||{}).s||'';
+    return '<tr><td>['+esc(EQ[d.k].name)+' · 점검번호 '+esc(d.c)+'] 불량: '+(d.note?esc(d.note):MI)+'<br>이행조치 내용: '+(p.m?esc(p.m):MI)+'</td>'+
+      '<td class="pd">'+(s?esc(ymd(s)):MI)+' ~<br>'+(p.d?esc(ymd(p.d)):MI)+'</td></tr>'; }).join('');
+  if(!done.length) rows='<tr><td colspan="2">'+(defs.length?'아직 \'완료\'로 바꾼 보수 항목이 없습니다. 4단계 보수 관리에서 상태를 바꾸세요.':'불량(×)으로 입력한 항목이 없습니다.')+'</td></tr>';
+  return sheet('소방시설등의 자체점검 결과 이행완료 보고서','별지 제11호서식 구성',
+    '<div class="draft">초안 · 관계인 확인·서명 전에는 제출하지 마세요.</div>'+
+    '<p class="src">'+F11+' 칸 기준 · 4단계에서 \'완료\'로 누른 항목과 입력한 값만 옮겼습니다</p>'+
+    tw('<tr><th rowspan="3" class="c">특정소방<br>대상물</th><th>대상물 명칭(상호)</th><td>'+v(rec.bname)+'</td><th>대상물 구분(용도)</th><td>'+v(useName(rec.buse))+'</td></tr>'+
+      '<tr><td colspan="2">관계인 (성명: <span class="blank"></span> 전화번호: <span class="blank"></span>)</td><td colspan="2">소방안전관리자 (성명: <span class="blank"></span> 전화번호: <span class="blank"></span>)</td></tr>'+
+      '<tr><th>소재지</th><td colspan="3">'+v(x.addr)+'</td></tr>')+
+    tw('<tr><th rowspan="3" class="c">소방공사<br>업체</th><th>업체명(상호)</th><td>'+MI+'</td><th>사업자번호</th><td>'+MI+'</td></tr>'+
+      '<tr><td colspan="4">대표이사 (성명: <span class="blank"></span> 전화번호: <span class="blank"></span>)</td></tr>'+
+      '<tr><th>소재지</th><td colspan="3">'+MI+'</td></tr>')+
+    tw('<tr><th rowspan="'+((done.length||1)+1)+'" class="c" style="width:4.5em">이행완료<br>사항</th><th>이행조치 내용</th><th class="pd">이행조치 일자</th></tr>'+rows)+
+    (left?'<p class="foot"><span class="mi">미완료 '+left+'건</span>(미조치·조치중)은 넣지 않았습니다. 완료한 뒤 다시 출력하세요.</p>':'')+
+    '<p class="foot">서식 원문의 예) 칸: 소화펌프(가압송수장치 포함)·동력·감시 제어반 또는 소방시설용 전원(비상전원 포함)의 고장사항 수리 / 화재 수신기 고장으로 경보음이 자동으로 울리지 않거나 연동 소방시설 작동 불량사항 수리 / 소화배관 등이 폐쇄·차단되어 소화수 또는 소화약제 자동 방출 불량사항 수리 / 기타 사항 수리.</p>'+
+    '<p class="small">「소방시설 설치 및 안전관리에 관한 법률」 제23조제4항 및 같은 법 시행규칙 제23조제6항에 따라 위와 같이 소방시설등의 수리ㆍ교체ㆍ정비에 대한 이행완료 보고서를 제출합니다. <span class="muted">(법률 이름은 서식 원문 표기 그대로)</span></p>'+
+    '<div class="sign">년 &nbsp;&nbsp;&nbsp; 월 &nbsp;&nbsp;&nbsp; 일<br>관계인: <span class="blank" style="min-width:140px"></span> (서명 또는 인)<br>○○ 소방본부장ㆍ소방서장 귀하</div>'+
+    tw('<tr><th class="c" style="width:4.5em">첨부서류</th><td class="small">1. 이행계획 건별 이행 전ㆍ후 사진 증명자료 1부 <span class="muted">(다음 쪽 보수 전·후 사진대장)</span><br>2. 소방시설공사 계약서(이행조치 내용과 관련됩니다) 1부</td></tr>')+
+    tw('<tr><th colspan="2" class="c">유의 사항</th></tr><tr><td class="small law">「소방시설 설치 및 관리에 관한 법률」 제61조제1항 제8호 및 제9호</td><td class="small">1. 특정소방대상물의 관계인이 법 제22조에 따른 소방시설등의 자체점검 결과에 따른 수리ㆍ조치ㆍ정비사항의 발생 시 이행계획서를 첨부하지 않거나 거짓으로 제출한 경우 300만원 이하의 과태료를 부과합니다.<br>2. 특정소방대상물의 관계인이 소방시설등의 수리ㆍ조치ㆍ정비 이행계획을 별도의 연기신청 없이 기간 내에 완료하지 않은 경우 300만원 이하의 과태료를 부과합니다.</td></tr>')+
+    '<p class="foot">시행규칙 제23조제6항: 이행계획을 완료한 날부터 10일 이내에 이 보고서에 서류를 첨부해 소방본부장·소방서장에게 보고합니다. 서식 출처: '+F11+'.</p>');
+}
+/* 보수 전·후 사진대장: 항목마다 전 n번째·후 n번째를 한 쌍으로, 한 쪽에 3쌍 */
+function pairSheets(rec){
+  var pairs=[]; defsOf(rec).forEach(function(d){ var p=repOf(rec,d.c), af=p.after||[], n=Math.max(d.ph.length,af.length); if(!af.length&&stOf(rec,d.c)!=='완료') return;
+    for(var i=0;i<Math.max(n,1);i++) pairs.push({d:d,st:stOf(rec,d.c),m:p.m||'',dd:p.d||'',b:d.ph[i]||'',a:af[i]||''}); });
+  if(!pairs.length) return sheet('보수 전·후 사진대장','이행완료 보고서 첨부 1','<p>완료했거나 보수 후 사진을 넣은 항목이 없습니다.</p>');
+  function im(id,alt){ return id?'<img data-pid="'+esc(id)+'" alt="'+esc(alt)+'">':'<span class="mi">사진 미입력</span>'; }
+  var h=''; for(var i=0;i<pairs.length;i+=3){ var part=pairs.slice(i,i+3);
+    h+=sheet('보수 전·후 사진대장','이행완료 보고서 첨부 1 · '+(i+1)+'~'+(i+part.length)+' / '+pairs.length,
+      '<p class="small">건물: '+v(rec.bname)+' · 점검일 '+v(rec.date)+' · 이행계획 건별 이행 전·후 사진 증명자료</p>'+part.map(function(p,j){
+        return '<div class="pair"><div class="pair-h">'+(i+j+1)+'. '+esc(EQ[p.d.k].name)+' · 점검번호 '+esc(p.d.c)+' · 보수 '+esc(p.st)+'</div>'+
+          '<div class="pair-g"><figure class="ph" style="margin:0"><div class="im">'+im(p.b,p.d.c+' 보수 전 사진')+'</div><figcaption>보수 전 · '+(p.d.note?esc(p.d.note):MI)+'</figcaption></figure>'+
+          '<figure class="ph" style="margin:0"><div class="im">'+im(p.a,p.d.c+' 보수 후 사진')+'</div><figcaption>보수 후 · '+(p.m?esc(p.m):MI)+' · '+(p.dd?esc(ymd(p.dd)):MI)+'</figcaption></figure></div></div>'; }).join('')); }
+  return h;
+}
+function doneInfo(){ var el=$('doneState'); if(!el) return; if(!cur){ el.textContent=''; return; }
+  var defs=defsOf(cur), n=defs.filter(function(d){return stOf(cur,d.c)==='완료';}).length;
+  el.innerHTML='불량 '+defs.length+'건 중 보수 완료 <strong>'+n+'</strong>건'+(defs.length-n?' · <span class="bad">미완료 '+(defs.length-n)+'건</span>':'');
+  $('btnRepair').href='repair.html?r='+encodeURIComponent(cur.id); }
+
 /* ---------- 보고서 만들기 ---------- */
 function sheet(title,pg,body){
   return '<section class="sheet">'+(isPro?'':'<div class="wm" aria-hidden="true"><span>무료 체험본 · 안전관리자노트</span></div>')+
@@ -172,7 +224,10 @@ function build(){
   else h+=sheet('불량 사진대장','','<p>불량 항목에 찍은 사진이 없습니다.</p>');
   /* 7) 별지 제10호서식 이행계획서 */
   h+=planSheet(rec,b,x);
-  out.innerHTML=h;
+  /* 8) 별지 제11호서식 이행완료 보고서 + 보수 전·후 사진대장 */
+  h+='<div id="f11"></div>'+doneSheet(rec,b,x)+pairSheets(rec);
+  out.innerHTML=h; doneInfo();
+  if(location.hash==='#f11'&&!build.jumped){ build.jumped=1; setTimeout(function(){ var t=$('f11'); if(t) t.scrollIntoView(); },50); }
   out.querySelectorAll('img[data-pid]').forEach(function(img){ get('photos',img.dataset.pid).then(function(p){ if(!p) return; var u=URL.createObjectURL(p.blob); urls.push(u); img.src=u; }); });
 }
 

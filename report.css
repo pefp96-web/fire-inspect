@@ -57,3 +57,12 @@
 .sheet .pd{text-align:center;width:8.5em}
 .sheet .law{width:7.5em}
 .sheet .sign{overflow-wrap:anywhere}
+
+/* 이행완료 보고서(별지 제11호서식) 보수 전·후 사진대장 */
+.pair{border:1px solid #333;margin:0 0 8px;break-inside:avoid;page-break-inside:avoid}
+.pair-h{background:#EEF1F5;font-weight:700;font-size:13px;padding:4px 6px;border-bottom:1px solid #333;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pair-g{display:grid;grid-template-columns:1fr 1fr}
+.pair-g .ph{border:0}
+.pair-g .ph+.ph{border-left:1px solid #333}
+.pair-g figcaption{font-size:12px;padding:4px 6px;overflow-wrap:anywhere}
+@media print{.pair-g .ph .im{height:68mm}}

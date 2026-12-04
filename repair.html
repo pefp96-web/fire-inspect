@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보수 관리(불량 조치·보수 전후 사진) - 소방시설 자체점검 현장 앱 | 안전관리자노트</title>
+<meta name="description" content="점검에서 X(불량)로 입력한 항목을 보수 작업 목록으로 관리합니다. 상태(미조치·조치중·완료), 조치 내용, 조치일, 보수 전·후 사진을 기기에 저장하고 이행완료 보고서(별지 제11호서식) 초안으로 옮깁니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="app.css?v=4">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header>
+  <h1>소방시설 자체점검 현장 앱</h1>
+  <p>4단계: 보수 관리 · 불량 조치 기록 · 보수 전·후 사진 · 이행완료 보고</p>
+</header>
+<nav class="topnav" aria-label="단계 이동">
+  <a class="btn" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5"/></svg>1단계 건물</a>
+  <a class="btn" href="inspect.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>2단계 점검</a>
+  <a class="btn" href="report.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></svg>3단계 보고서</a>
+  <a class="btn btn-primary" href="repair.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>4단계 보수 관리</a>
+</nav>
+<main id="main">
+  <section class="card" aria-labelledby="h-pick">
+    <h2 id="h-pick">보수할 점검 기록</h2>
+    <p id="noRec" class="warn-box" hidden>X(불량)로 입력한 점검 기록이 없습니다. <a href="inspect.html">2단계 현장 점검</a>에서 불량 항목을 X로 입력하면 여기에 보수 작업 목록이 생깁니다.</p>
+    <div class="grid">
+      <div class="field full">
+        <label for="p_rec">점검 기록 <span class="req">필수</span></label>
+        <select id="p_rec"></select>
+      </div>
+    </div>
+  </section>
+
+  <section id="secList" hidden aria-labelledby="h-list">
+    <div class="run-sticky">
+      <div class="row-between">
+        <h2 id="h-list" style="margin:0">보수 작업 목록</h2>
+        <a class="btn btn-sm" id="btnDone" href="report.html#f11"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 15l2 2 4-4"/></svg>이행완료 보고서</a>
+      </div>
+      <div class="prog" aria-hidden="true"><span id="progBar"></span></div>
+      <p id="prog" class="prog-txt" role="status" aria-live="polite"></p>
+      <p id="saveState" class="muted small" aria-live="polite"></p>
+    </div>
+    <ol id="repList" class="rep-list"></ol>
+  </section>
+
+  <section class="card basis" aria-labelledby="h-how">
+    <h2 id="h-how">쓰는 방법과 기준</h2>
+    <ul>
+      <li>2단계에서 X(불량)로 입력한 항목이 자동으로 나옵니다. 점검 때 찍은 사진은 '보수 전 사진'으로 연결됩니다.</li>
+      <li>상태는 직접 누른 값만 저장합니다. 처음에는 모두 '미조치'이며, 자동으로 완료 처리하지 않습니다.</li>
+      <li>'완료' 항목만 3단계 보고서의 이행완료 보고서(「소방시설 설치 및 관리에 관한 법률 시행규칙」 별지 제11호서식, 시행 2026. 12. 4., 행정안전부령 제656호 수록본)로 옮겨집니다.</li>
+      <li>시행규칙 제23조제6항: 이행을 완료한 날부터 10일 이내에 이행완료 보고서에 건별 이행 전·후 사진 증명자료를 첨부해 소방본부장·소방서장에게 보고합니다.</li>
+      <li>기록과 사진은 이 기기 브라우저(IndexedDB)에만 저장되고 서버로 보내지 않습니다. 이름·연락처는 받지 않습니다.</li>
+    </ul>
+  </section>
+</main>
+<footer class="notice" role="note">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+  <p>프로그램 초안, 확인 후 제출. 입력하지 않은 칸은 '미입력'으로 나옵니다.</p>
+</footer>
+<script src="rules.js"></script>
+<script src="inspect-data.js?v=2"></script>
+<script src="repair.js?v=1"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+</body>
+</html>

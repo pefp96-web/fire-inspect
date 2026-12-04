@@ -6,19 +6,20 @@
 <title>점검 보고서 초안(실시결과 보고서·점검표·불량 사진대장·이행계획서) - 소방시설 자체점검 현장 앱 | 안전관리자노트</title>
 <meta name="description" content="저장한 점검 기록으로 소방시설등 자체점검 실시결과 보고서(별지 제9호서식) 구성, 점검표 결과, 불량 목록, 불량 사진대장, 이행계획서(별지 제10호서식)를 A4 인쇄용 초안으로 만듭니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="app.css?v=3">
-<link rel="stylesheet" href="report.css?v=6">
+<link rel="stylesheet" href="app.css?v=4">
+<link rel="stylesheet" href="report.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="no-print">
   <h1>소방시설 자체점검 현장 앱</h1>
-  <p>3단계: 보고서 초안 · 실시결과 보고서 · 점검표 · 불량 사진대장 · 이행계획서</p>
+  <p>3단계: 보고서 초안 · 실시결과 보고서 · 점검표 · 불량 사진대장 · 이행계획서 · 이행완료 보고서</p>
 </header>
 <nav class="topnav no-print" aria-label="단계 이동">
   <a class="btn" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5"/></svg>1단계 건물</a>
   <a class="btn" href="inspect.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>2단계 점검</a>
   <a class="btn btn-primary" href="report.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></svg>3단계 보고서</a>
+  <a class="btn" href="repair.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>4단계 보수 관리</a>
 </nav>
 <main id="main">
   <form id="repForm" class="card no-print" novalidate aria-labelledby="h-pick">
@@ -63,6 +64,16 @@
     <p id="planState" class="ok" role="status" aria-live="polite"></p>
   </section>
 
+  <section class="card no-print" aria-labelledby="h-done">
+    <h2 id="h-done">이행완료 보고서 (별지 제11호서식)</h2>
+    <p id="doneState" class="small"></p>
+    <p class="muted small">4단계 보수 관리에서 '완료'로 바꾼 항목만 이행완료 사항에 들어갑니다. 조치 내용·조치일을 비우면 '미입력'으로 나옵니다. 보수 전·후 사진은 한 쌍씩 사진대장에 붙습니다.</p>
+    <div class="btn-row">
+      <a class="btn" id="btnRepair" href="repair.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>4단계 보수 관리로</a>
+      <a class="btn" href="#f11"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>이행완료 보고서 쪽으로 이동</a>
+    </div>
+  </section>
+
   <section class="card no-print" aria-labelledby="h-pro">
     <h2 id="h-pro">정식 이용 코드</h2>
     <p id="proState" class="small"></p>
@@ -86,7 +97,7 @@
 </footer>
 <script src="rules.js"></script>
 <script src="inspect-data.js?v=2"></script>
-<script src="report.js?v=5"></script>
+<script src="report.js?v=6"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
 </body>
 </html>
