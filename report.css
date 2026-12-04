@@ -54,3 +54,6 @@
 .plan-it textarea{width:100%;min-height:72px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.5;color:var(--c-fg);background:#fff;border:1px solid #94A3B8;border-radius:8px;box-sizing:border-box;resize:vertical}
 .plan-it textarea:focus{outline:3px solid var(--c-secondary);outline-offset:2px}
 .plan-dates{margin-top:8px}
+.sheet .pd{text-align:center;width:8.5em}
+.sheet .law{width:7.5em}
+.sheet .sign{overflow-wrap:anywhere}

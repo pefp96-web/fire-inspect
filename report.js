@@ -80,7 +80,7 @@ function planSheet(rec,b,x){
   var rows=defs.map(function(d){ var p=P[d.c]||{};
     if(p.s&&(!minS||p.s<minS)) minS=p.s; if(p.e&&(!maxE||p.e>maxE)) maxE=p.e;
     return '<tr><td>['+esc(EQ[d.k].name)+' · 점검번호 '+esc(d.c)+'] 불량: '+(d.note?esc(d.note):MI)+'<br>이행 방법: '+(p.m?esc(p.m):MI)+'</td>'+
-      '<td class="c">'+(p.s?esc(ymd(p.s)):MI)+' ~ '+(p.e?esc(ymd(p.e)):MI)+'</td></tr>'; }).join('');
+      '<td class="pd">'+(p.s?esc(ymd(p.s)):MI)+' ~<br>'+(p.e?esc(ymd(p.e)):MI)+'</td></tr>'; }).join('');
   if(!defs.length) rows='<tr><td colspan="2">불량(×)으로 입력한 항목이 없습니다.</td></tr>';
   var allIn=defs.length&&defs.every(function(d){ var p=P[d.c]||{}; return p.s&&p.e; });
   var period;
@@ -93,12 +93,12 @@ function planSheet(rec,b,x){
     tw('<tr><th rowspan="3" class="c">특정소방<br>대상물</th><th>대상물 명칭(상호)</th><td>'+v(rec.bname)+'</td><th>대상물 구분(용도)</th><td>'+v(useName(rec.buse))+'</td></tr>'+
       '<tr><td colspan="2">관계인 (성명: <span class="blank"></span> 전화번호: <span class="blank"></span>)</td><td colspan="2">소방안전관리자 (성명: <span class="blank"></span> 전화번호: <span class="blank"></span>)</td></tr>'+
       '<tr><th>소재지</th><td colspan="3">'+v(x.addr)+'</td></tr>')+
-    tw('<tr><th rowspan="'+((defs.length||1)+1)+'" class="c" style="width:4.5em">이행조치<br>계획사항</th><th>이행조치 사항</th><th class="c">이행조치 일자</th></tr>'+rows)+
+    tw('<tr><th rowspan="'+((defs.length||1)+1)+'" class="c" style="width:4.5em">이행조치<br>계획사항</th><th>이행조치 사항</th><th class="pd">이행조치 일자</th></tr>'+rows)+
     '<p class="foot">서식 원문의 예) 칸: 소화펌프(가압송수장치 포함)·동력·감시 제어반 또는 소방시설용 전원(비상전원 포함)의 고장 / 화재 수신기 고장으로 경보음이 자동으로 울리지 않거나 연동 소방시설 작동 불량 / 소화배관 등이 폐쇄·차단되어 소화수 또는 소화약제 자동 방출 불량 / 기타 사항. 해당하면 이행 방법에 적으세요.</p>'+
     tw('<tr><th class="c" style="width:4.5em">이행조치<br>필요기간</th><td>'+period+'</td></tr>')+
     '<p class="small">「소방시설 설치 및 안전관리에 관한 법률」 제23조제3항 및 같은 법 시행규칙 제23조제2항에 따라 위와 같이 소방시설등의 수리ㆍ교체ㆍ정비에 대한 이행계획서를 제출합니다.</p>'+
     '<div class="sign">년 &nbsp;&nbsp;&nbsp; 월 &nbsp;&nbsp;&nbsp; 일<br>관계인: <span class="blank" style="min-width:140px"></span> (서명 또는 인)<br>○○ 소방본부장ㆍ소방서장 귀하</div>'+
-    tw('<tr><th class="c" style="width:7em">유의 사항<br><span class="small">「소방시설 설치 및 관리에 관한 법률」 제61조제1항 제8호 및 제9호</span></th><td class="small">1. 특정소방대상물의 관계인이 법 제22조에 따른 소방시설등의 자체점검 결과에 따른 수리ㆍ조치ㆍ정비사항의 발생 시 이행계획서를 첨부하지 않거나 거짓으로 제출한 경우 300만원 이하의 과태료를 부과합니다.<br>2. 특정소방대상물의 관계인이 소방시설등의 수리ㆍ조치ㆍ정비 이행계획을 별도의 연기신청 없이 기간 내에 완료하지 않은 경우 300만원 이하의 과태료를 부과합니다.</td></tr>')+
+    tw('<tr><th colspan="2" class="c">유의 사항</th></tr><tr><td class="small law">「소방시설 설치 및 관리에 관한 법률」 제61조제1항 제8호 및 제9호</td><td class="small">1. 특정소방대상물의 관계인이 법 제22조에 따른 소방시설등의 자체점검 결과에 따른 수리ㆍ조치ㆍ정비사항의 발생 시 이행계획서를 첨부하지 않거나 거짓으로 제출한 경우 300만원 이하의 과태료를 부과합니다.<br>2. 특정소방대상물의 관계인이 소방시설등의 수리ㆍ조치ㆍ정비 이행계획을 별도의 연기신청 없이 기간 내에 완료하지 않은 경우 300만원 이하의 과태료를 부과합니다.</td></tr>')+
     '<p class="foot">완료 기간은 소방본부장·소방서장이 정해 통보합니다(시행규칙 제23조제5항: 수리·정비 보고일부터 10일, 철거·교체 20일 이내). 완료하면 10일 이내 별지 제11호서식 이행완료 보고서에 건별 전·후 사진을 첨부해 보고합니다(같은 조 제6항).</p>');
 }
 
