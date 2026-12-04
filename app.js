@@ -33,15 +33,22 @@ function render(owned){
     '<div class="sum-box"><b>자체점검 구분</b><p><span class="tag '+tagCls(I.act.s)+'">작동점검 '+esc(I.act.s)+'</span> <span class="tag '+tagCls(I.comp.s)+'">종합점검 '+esc(I.comp.s)+'</span></p><p>'+esc(I.act.why)+'</p><p>'+esc(I.comp.why)+'</p><p class="muted">'+esc(I.basis)+'</p></div>'+
     '<div class="sum-box"><b>올해 점검 예정</b><ul class="small" style="margin:4px 0 0;padding-left:18px">'+I.sched.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul></div>'+
     '<div class="sum-box"><b>점검할 수 있는 사람</b><p>'+esc(I.who)+'</p></div>';
-  var html='', own='', keep=b.owned||[];
+  var html='', own='', keep=b.owned||[], keys=[];
   FAC.forEach(function(k){
     var f=r.fac[k];
     html+='<li><div class="fac-head"><strong>'+FAC_NAME[k]+'</strong><span class="tag '+tagCls(f.s)+'">'+f.s+'</span></div><p class="fac-basis">'+esc(f.basis)+'</p><p class="fac-why">'+esc(f.why)+'</p></li>';
     var checked=keep.indexOf(k)>=0;
-    if(f.s!=='해당 없음'||checked) own+='<label class="check"><input type="checkbox" value="'+k+'"'+(checked?' checked':'')+'> '+FAC_NAME[k]+' <span class="tag '+tagCls(f.s)+'">'+f.s+'</span></label>';
+    if(f.s!=='해당 없음'||checked){ keys.push(k); own+='<label class="check"><input type="checkbox" value="'+k+'"'+(checked?' checked':'')+'> '+FAC_NAME[k]+' <span class="tag '+tagCls(f.s)+'">'+f.s+'</span></label>'; }
   });
   $('facList').innerHTML=html;
-  $('ownList').innerHTML=own||'<p class="muted">판정된 설비가 없습니다.</p>';
+  // 버그 고침(29회차): 칸에서 나오며 생기는 change 때 체크 목록을 통째로 다시 그리면
+  // 그 순간 누른 체크(예: 맨 앞 소화기구)가 사라짐 → 보이는 설비 목록이 같으면 다시 그리지 않고 표시만 바꿈
+  var box=$('ownList'), now=[].slice.call(box.querySelectorAll('input[type=checkbox]')).map(function(i){return i.value;});
+  if(keys.length && now.join(',')===keys.join(',')){
+    keys.forEach(function(k){ var inp=box.querySelector('input[value="'+k+'"]'); inp.checked=keep.indexOf(k)>=0; var t=inp.parentNode.querySelector('.tag'); var s=r.fac[k].s; t.className='tag '+tagCls(s); t.textContent=s; });
+  } else {
+    box.innerHTML=own||'<p class="muted">판정된 설비가 없습니다.</p>';
+  }
   $('result').hidden=false;
 }
 
@@ -69,7 +76,7 @@ form.addEventListener('submit',function(e){
   if(i>=0) list[i]=b; else list.push(b);
   save(list); renderList(); $('saveMsg').textContent='저장했습니다: '+b.name;
 });
-$('btnNew').addEventListener('click',function(){ cur=null; form.reset(); sel.value='office'; $('f_below').value='0'; $('ownList').innerHTML=''; $('result').hidden=true; $('saveMsg').textContent=''; renderList(); $('f_name').focus(); });
+$('btnNew').addEventListener('click',function(){ cur=null; form.reset(); $('ownList').innerHTML=''; sel.value='office'; $('f_below').value='0'; $('ownList').innerHTML=''; $('result').hidden=true; $('saveMsg').textContent=''; renderList(); $('f_name').focus(); });
 $('bldList').addEventListener('click',function(e){
   var btn=e.target.closest('button[data-id]'); if(!btn) return;
   var b=load().filter(function(x){return x.id===btn.dataset.id;})[0]; if(!b) return;

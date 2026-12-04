@@ -10,6 +10,7 @@ var SVG={ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12"
   na:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
   cam:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   del:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></svg>',
   go:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'};
 
 /* ---------- IndexedDB ---------- */
@@ -69,7 +70,7 @@ function renderRecs(){
     $('recEmpty').hidden=list.length>0;
     $('recList').innerHTML=list.map(function(r){ var s=statAll(r);
       return '<li><div class="rec-info"><strong>'+esc(r.bname)+'</strong><span class="small">'+esc(r.date)+' · '+TYPE[r.type]+' · 입력 '+s.n+'/'+s.t+' · <span class="'+(s.x?'bad':'')+'">불량 '+s.x+'</span></span></div>'+
-        '<div class="rec-btns"><button type="button" class="btn btn-primary" data-open="'+r.id+'">'+SVG.go+'이어 하기</button><button type="button" class="btn btn-danger" data-del="'+r.id+'" aria-label="'+esc(r.bname)+' '+esc(r.date)+' 기록 삭제">'+SVG.del+'삭제</button></div></li>'; }).join('');
+        '<div class="rec-btns"><button type="button" class="btn btn-primary" data-open="'+r.id+'">'+SVG.go+'이어 하기</button><a class="btn" href="report.html?r='+encodeURIComponent(r.id)+'">'+SVG.doc+'보고서</a><button type="button" class="btn btn-danger" data-del="'+r.id+'" aria-label="'+esc(r.bname)+' '+esc(r.date)+' 기록 삭제">'+SVG.del+'삭제</button></div></li>'; }).join('');
   });
 }
 $('recList').addEventListener('click',function(e){
@@ -88,7 +89,7 @@ function openRun(rec){
   $('eqChips').innerHTML=rec.eq.map(function(k){return '<a class="chip" href="#eq-'+k+'" data-k="'+k+'">'+esc(EQ[k].name)+' <span id="chip-'+k+'"></span></a>';}).join('');
   $('eqWrap').innerHTML=rec.eq.map(function(k,ix){ return '<details class="card eq" id="eq-'+k+'" data-k="'+k+'"'+(ix===0?' open':'')+'><summary><span class="eq-name">'+esc(EQ[k].name)+'</span><span class="eq-st" id="st-'+k+'"></span></summary><div class="eq-body"></div></details>'; }).join('');
   rec.eq.forEach(function(k,ix){ if(ix===0) fillEqBody(k); });
-  updProg(); $('saveState').textContent='기기에 저장됨'; window.scrollTo(0,0);
+  updProg(); $('saveState').textContent='기기에 저장됨'; $('btnReport').href='report.html?r='+encodeURIComponent(rec.id); window.scrollTo(0,0);
 }
 function fillEqBody(k){
   var el=document.querySelector('#eq-'+k+' .eq-body'); if(el.dataset.done) return; el.dataset.done=1;

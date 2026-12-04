@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>점검 보고서 초안(실시결과 보고서·점검표·불량 사진대장) - 소방시설 자체점검 현장 앱 | 안전관리자노트</title>
+<meta name="description" content="저장한 점검 기록으로 소방시설등 자체점검 실시결과 보고서(별지 제9호서식) 구성, 점검표 결과, 불량 목록, 불량 사진대장을 A4 인쇄용 초안으로 만듭니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="report.css?v=3">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="no-print">
+  <h1>소방시설 자체점검 현장 앱</h1>
+  <p>3단계: 보고서 초안 · 실시결과 보고서 · 점검표 · 불량 사진대장</p>
+</header>
+<nav class="topnav no-print" aria-label="단계 이동">
+  <a class="btn" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5"/></svg>1단계 건물</a>
+  <a class="btn" href="inspect.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>2단계 점검</a>
+  <a class="btn btn-primary" href="report.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/></svg>3단계 보고서</a>
+</nav>
+<main id="main">
+  <form id="repForm" class="card no-print" novalidate aria-labelledby="h-pick">
+    <h2 id="h-pick">보고서로 만들 점검 기록</h2>
+    <p id="noRec" class="warn-box" hidden>저장한 점검 기록이 없습니다. <a href="inspect.html">2단계에서 점검</a>을 먼저 하세요.</p>
+    <div class="grid">
+      <div class="field full">
+        <label for="r_rec">점검 기록 <span class="req">필수</span></label>
+        <select id="r_rec"></select>
+      </div>
+      <div class="field full">
+        <label for="r_addr">소재지(도로명주소, 선택)</label>
+        <input id="r_addr" type="text" autocomplete="off" placeholder="비우면 '미입력'으로 나옵니다">
+      </div>
+      <div class="field">
+        <label for="r_end">점검 끝난 날(선택)</label>
+        <input id="r_end" type="date">
+      </div>
+      <div class="field">
+        <label for="r_days">총 점검일수(선택)</label>
+        <input id="r_days" type="number" inputmode="numeric" min="1" step="1">
+      </div>
+    </div>
+    <fieldset class="checks">
+      <legend>점검자 구분(선택)</legend>
+      <label class="check"><input type="radio" name="r_who" value=""> 고르지 않음(빈칸)</label>
+      <label class="check"><input type="radio" name="r_who" value="관계인"> 관계인</label>
+      <label class="check"><input type="radio" name="r_who" value="소방안전관리자"> 소방안전관리자</label>
+      <label class="check"><input type="radio" name="r_who" value="소방시설관리업자"> 소방시설관리업자</label>
+    </fieldset>
+    <p class="muted small">이름·연락처·서명 칸은 일부러 비워 둡니다. 인쇄한 뒤 점검자·관계인이 직접 적으세요. 입력한 값은 이 기기에만 저장됩니다.</p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary btn-wide" id="btnPrint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4v-7h16v7h-2M8 14h8v8H8z"/></svg>인쇄 / PDF 저장</button>
+    </div>
+    <p id="repState" class="ok" role="status" aria-live="polite"></p>
+  </form>
+
+  <section class="card no-print" aria-labelledby="h-pro">
+    <h2 id="h-pro">정식 이용 코드</h2>
+    <p id="proState" class="small"></p>
+    <div class="grid">
+      <div class="field full">
+        <label for="r_code">이용 코드(FI-로 시작)</label>
+        <input id="r_code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: FI-XXXX-XXXX">
+        <p class="err" id="e_code" hidden>맞지 않는 코드입니다. 받은 코드를 그대로 넣어 주세요.</p>
+      </div>
+    </div>
+    <div class="btn-row"><button type="button" class="btn" id="btnCode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>코드 확인</button></div>
+    <p class="muted small">코드가 없으면 보고서에 '무료 체험본' 표시가 들어갑니다. 코드는 이 기기에 해시값으로만 저장됩니다.</p>
+  </section>
+
+  <div id="report" class="report" aria-label="보고서 미리보기"></div>
+</main>
+<div class="print-foot" aria-hidden="true">프로그램 초안, 확인 후 제출 · 점검 결과는 점검자가 입력한 값만 옮겼습니다</div>
+<footer class="notice no-print" role="note">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+  <p>프로그램 초안, 확인 후 제출. 입력하지 않은 항목은 '미입력'으로 나오며 자동으로 양호 처리하지 않습니다.</p>
+</footer>
+<script src="rules.js"></script>
+<script src="inspect-data.js?v=2"></script>
+<script src="report.js?v=3"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+</body>
+</html>
