@@ -54,6 +54,54 @@ function saveExtra(){ var who=document.querySelector('input[name=r_who]:checked'
 function fillExtra(){ var x=loadExtra(); $('r_addr').value=x.addr||''; $('r_end').value=x.end||''; $('r_days').value=x.days||'';
   var w=document.querySelector('input[name=r_who][value="'+(x.who||'')+'"]'); if(w) w.checked=true; }
 
+function defsOf(rec){ var defs=[]; rec.eq.forEach(function(k){ itemsOf(rec,k).forEach(function(it){ var r=rec.res[it.c]; if(r&&r.v==='X') defs.push({k:k,c:it.c,t:it.t,note:r.note||'',ph:r.photos||[]}); }); }); return defs; }
+
+/* ---------- 이행계획서(시행규칙 별지 제10호서식) 입력값: 사용자가 직접 넣은 값만, 기기에만 저장 ---------- */
+function planKey(){ return 'fi-plan-'+(cur?cur.id:''); }
+function loadPlan(){ try{return JSON.parse(localStorage.getItem(planKey()))||{};}catch(e){return {};} }
+function ymd(s){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); return m?m[1]+'. '+m[2]+'. '+m[3]+'.':''; }
+function renderPlanForm(){
+  var box=$('planList'); if(!box) return;
+  if(!cur){ box.innerHTML=''; return; }
+  var defs=defsOf(cur), P=loadPlan();
+  if(!defs.length){ box.innerHTML='<p class="muted">이 점검 기록에는 불량(X) 항목이 없습니다. 2단계에서 X로 입력한 항목이 여기에 나옵니다.</p>'; return; }
+  box.innerHTML=defs.map(function(d,i){ var p=P[d.c]||{}, id='pl'+i;
+    return '<fieldset class="plan-it" data-c="'+esc(d.c)+'"><legend>'+(i+1)+'. '+esc(EQ[d.k].name)+' · 점검번호 '+esc(d.c)+'</legend>'+
+      '<p class="small plan-def">불량 내용: '+(d.note?esc(d.note):'미입력 (항목: '+esc(d.t)+')')+'</p>'+
+      '<div class="field"><label for="'+id+'m">이행 방법(이행조치 사항)</label><textarea id="'+id+'m" data-f="m" rows="2" placeholder="예: 감지기 교체, 배관 밸브 개방 정비">'+esc(p.m||'')+'</textarea></div>'+
+      '<div class="grid plan-dates"><div class="field"><label for="'+id+'s">조치 시작일</label><input id="'+id+'s" data-f="s" type="date" value="'+esc(p.s||'')+'"></div>'+
+      '<div class="field"><label for="'+id+'e">완료 예정일</label><input id="'+id+'e" data-f="e" type="date" value="'+esc(p.e||'')+'"></div></div>'+
+      '<p class="err" data-err hidden>완료 예정일이 조치 시작일보다 빠릅니다.</p></fieldset>'; }).join('');
+  checkPlanErr();
+}
+function checkPlanErr(){ document.querySelectorAll('.plan-it').forEach(function(fs){ var s=fs.querySelector('[data-f=s]').value, e=fs.querySelector('[data-f=e]').value; fs.querySelector('[data-err]').hidden=!(s&&e&&e<s); }); }
+function planSheet(rec,b,x){
+  var defs=defsOf(rec), P=loadPlan(), minS='', maxE='';
+  var rows=defs.map(function(d){ var p=P[d.c]||{};
+    if(p.s&&(!minS||p.s<minS)) minS=p.s; if(p.e&&(!maxE||p.e>maxE)) maxE=p.e;
+    return '<tr><td>['+esc(EQ[d.k].name)+' · 점검번호 '+esc(d.c)+'] 불량: '+(d.note?esc(d.note):MI)+'<br>이행 방법: '+(p.m?esc(p.m):MI)+'</td>'+
+      '<td class="c">'+(p.s?esc(ymd(p.s)):MI)+' ~ '+(p.e?esc(ymd(p.e)):MI)+'</td></tr>'; }).join('');
+  if(!defs.length) rows='<tr><td colspan="2">불량(×)으로 입력한 항목이 없습니다.</td></tr>';
+  var allIn=defs.length&&defs.every(function(d){ var p=P[d.c]||{}; return p.s&&p.e; });
+  var period;
+  if(allIn&&minS&&maxE&&maxE>=minS){ var n=Math.round((Date.parse(maxE)-Date.parse(minS))/864e5), a=minS.split('-'), z=maxE.split('-');
+    period=a[0]+' 년 '+a[1]+' 월 '+a[2]+' 일 ~ '+z[0]+' 년 '+z[1]+' 월 '+z[2]+' 일(총 '+n+' 일) <span class="muted small">← 위 일자에서 계산, 확인 후 고치세요</span>'; }
+  else period=MI+' 년 월 일 ~ '+MI+' 년 월 일(총 &nbsp;&nbsp; 일) <span class="muted small">← 모든 행의 일자를 넣으면 채워집니다</span>';
+  return sheet('소방시설등의 자체점검 결과 이행계획서','별지 제10호서식 구성',
+    '<div class="draft">초안 · 관계인 확인·서명 전에는 제출하지 마세요.</div>'+
+    '<p class="src">「소방시설 설치 및 관리에 관한 법률 시행규칙」 별지 제10호서식 칸 기준 · 이행 방법·일자는 입력한 값만 옮겼습니다</p>'+
+    tw('<tr><th rowspan="3" class="c">특정소방<br>대상물</th><th>대상물 명칭(상호)</th><td>'+v(rec.bname)+'</td><th>대상물 구분(용도)</th><td>'+v(useName(rec.buse))+'</td></tr>'+
+      '<tr><td colspan="2">관계인 (성명: <span class="blank"></span> 전화번호: <span class="blank"></span>)</td><td colspan="2">소방안전관리자 (성명: <span class="blank"></span> 전화번호: <span class="blank"></span>)</td></tr>'+
+      '<tr><th>소재지</th><td colspan="3">'+v(x.addr)+'</td></tr>')+
+    tw('<tr><th rowspan="'+((defs.length||1)+1)+'" class="c" style="width:4.5em">이행조치<br>계획사항</th><th>이행조치 사항</th><th class="c">이행조치 일자</th></tr>'+rows)+
+    '<p class="foot">서식 원문의 예) 칸: 소화펌프(가압송수장치 포함)·동력·감시 제어반 또는 소방시설용 전원(비상전원 포함)의 고장 / 화재 수신기 고장으로 경보음이 자동으로 울리지 않거나 연동 소방시설 작동 불량 / 소화배관 등이 폐쇄·차단되어 소화수 또는 소화약제 자동 방출 불량 / 기타 사항. 해당하면 이행 방법에 적으세요.</p>'+
+    tw('<tr><th class="c" style="width:4.5em">이행조치<br>필요기간</th><td>'+period+'</td></tr>')+
+    '<p class="small">「소방시설 설치 및 안전관리에 관한 법률」 제23조제3항 및 같은 법 시행규칙 제23조제2항에 따라 위와 같이 소방시설등의 수리ㆍ교체ㆍ정비에 대한 이행계획서를 제출합니다.</p>'+
+    '<div class="sign">년 &nbsp;&nbsp;&nbsp; 월 &nbsp;&nbsp;&nbsp; 일<br>관계인: <span class="blank" style="min-width:140px"></span> (서명 또는 인)<br>○○ 소방본부장ㆍ소방서장 귀하</div>'+
+    tw('<tr><th class="c" style="width:7em">유의 사항<br><span class="small">「소방시설 설치 및 관리에 관한 법률」 제61조제1항 제8호 및 제9호</span></th><td class="small">1. 특정소방대상물의 관계인이 법 제22조에 따른 소방시설등의 자체점검 결과에 따른 수리ㆍ조치ㆍ정비사항의 발생 시 이행계획서를 첨부하지 않거나 거짓으로 제출한 경우 300만원 이하의 과태료를 부과합니다.<br>2. 특정소방대상물의 관계인이 소방시설등의 수리ㆍ조치ㆍ정비 이행계획을 별도의 연기신청 없이 기간 내에 완료하지 않은 경우 300만원 이하의 과태료를 부과합니다.</td></tr>')+
+    '<p class="foot">완료 기간은 소방본부장·소방서장이 정해 통보합니다(시행규칙 제23조제5항: 수리·정비 보고일부터 10일, 철거·교체 20일 이내). 완료하면 10일 이내 별지 제11호서식 이행완료 보고서에 건별 전·후 사진을 첨부해 보고합니다(같은 조 제6항).</p>');
+}
+
 /* ---------- 보고서 만들기 ---------- */
 function sheet(title,pg,body){
   return '<section class="sheet">'+(isPro?'':'<div class="wm" aria-hidden="true"><span>무료 체험본 · 안전관리자노트</span></div>')+
@@ -100,7 +148,7 @@ function build(){
     '<p class="small">점검 결과란: 양호 ○, 불량 ×, 해당없는 항목 /. 점검하지 않았거나 누르지 않은 항목이 남으면 \'미입력\'으로 표시합니다. 이번 기록에서 점검한 설비만 √.</p>'+
     tw('<tr><th class="c">구분</th><th>해당 설비</th><th class="c">점검결과</th></tr>'+rows));
   /* 4) 제8쪽 불량 세부 사항 */
-  var defs=[]; rec.eq.forEach(function(k){ itemsOf(rec,k).forEach(function(it){ var r=rec.res[it.c]; if(r&&r.v==='X') defs.push({k:k,c:it.c,t:it.t,note:r.note||'',ph:r.photos||[]}); }); });
+  var defs=defsOf(rec);
   h+=sheet('4. 소방시설등 불량 세부 사항','별지 제9호서식 (8쪽 중 제8쪽) 구성',
     (defs.length?tw('<tr><th class="c">설비 구분</th><th>설비명</th><th class="c">점검번호</th><th>불량내용</th></tr>'+
       defs.map(function(d){ return '<tr><td class="c">'+group(d.c)+'</td><td>'+esc(EQ[d.k].name)+'</td><td class="c">'+esc(d.c)+'</td><td>'+(d.note?esc(d.note):MI+' <span class="small">(항목: '+esc(d.t)+')</span>')+'</td></tr>'; }).join('')):'<p>불량(×)으로 입력한 항목이 없습니다.</p>')+
@@ -122,12 +170,17 @@ function build(){
         return '<figure class="ph" style="margin:0"><div class="im"><img data-pid="'+esc(p.id)+'" alt="'+esc(p.d.c)+' 불량 사진"></div>'+
           '<table><tr><th>번호</th><td>'+(i+j+1)+'</td></tr><tr><th>위치</th><td>'+esc(EQ[p.d.k].name)+' · '+esc(p.d.c)+'<br>세부 위치: <span class="blank" style="min-width:60px"></span></td></tr><tr><th>내용</th><td>'+(p.d.note?esc(p.d.note):MI)+'</td></tr></table></figure>'; }).join('')+'</div>'); } }
   else h+=sheet('불량 사진대장','','<p>불량 항목에 찍은 사진이 없습니다.</p>');
+  /* 7) 별지 제10호서식 이행계획서 */
+  h+=planSheet(rec,b,x);
   out.innerHTML=h;
   out.querySelectorAll('img[data-pid]').forEach(function(img){ get('photos',img.dataset.pid).then(function(p){ if(!p) return; var u=URL.createObjectURL(p.blob); urls.push(u); img.src=u; }); });
 }
 
 /* ---------- 기록 고르기 ---------- */
-function pick(id){ cur=recs.filter(function(r){return r.id===id;})[0]||null; fillExtra(); build(); }
+function pick(id){ cur=recs.filter(function(r){return r.id===id;})[0]||null; fillExtra(); renderPlanForm(); build(); }
+$('planList').addEventListener('input',function(e){ var f=e.target.dataset.f, fs=e.target.closest('.plan-it'); if(!f||!fs||!cur) return;
+  var P=loadPlan(), c=fs.dataset.c; P[c]=P[c]||{}; P[c][f]=e.target.value; localStorage.setItem(planKey(),JSON.stringify(P));
+  checkPlanErr(); build(); $('planState').textContent='이 기기에 저장됨 · 이행계획서 쪽에 반영'; });
 get('records').then(function(list){
   recs=(list||[]).sort(function(a,b){return (b.updated||'').localeCompare(a.updated||'');});
   $('noRec').hidden=recs.length>0;

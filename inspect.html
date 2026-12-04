@@ -24,6 +24,14 @@
     <h2 id="h-rec">점검 기록</h2>
     <ul id="recList" class="rec-list"></ul>
     <p id="recEmpty" class="muted">아직 점검 기록이 없습니다. 아래에서 현장 점검을 시작하세요.</p>
+    <h3 class="bk-h">사진 포함 백업</h3>
+    <p class="muted small">모든 점검 기록·사진·건물 정보를 파일 하나(JSON)로 저장합니다. 기기를 바꾸거나 브라우저 정리 전에 받아 두세요. 파일은 이 기기에만 저장되고 서버로 보내지 않습니다.</p>
+    <div class="btn-row">
+      <button type="button" class="btn" id="btnBackup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>백업 내보내기(사진 포함)</button>
+      <label class="btn" for="bkIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 3h16"/></svg>백업 가져오기</label>
+      <input type="file" id="bkIn" class="sr-only" accept="application/json,.json">
+    </div>
+    <p id="bkState" class="ok" role="status" aria-live="polite"></p>
   </section>
 
   <form id="startForm" class="card" novalidate aria-labelledby="h-start">
@@ -94,7 +102,7 @@
 </footer>
 <script src="rules.js"></script>
 <script src="inspect-data.js?v=2"></script>
-<script src="inspect.js?v=3"></script>
+<script src="inspect.js?v=4"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
 </body>
 </html>

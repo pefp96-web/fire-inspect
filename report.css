@@ -46,3 +46,11 @@
   .sheet th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media print{.sheet~.sheet .wm{display:none}}
+
+/* 이행계획서 입력 */
+.plan-it{border:1px solid var(--c-border);border-radius:8px;margin:0 0 12px;padding:8px 12px 12px;min-width:0}
+.plan-it legend{font-weight:700;color:var(--c-primary);padding:0 4px}
+.plan-def{margin:0 0 8px;color:var(--c-muted-fg)}
+.plan-it textarea{width:100%;min-height:72px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.5;color:var(--c-fg);background:#fff;border:1px solid #94A3B8;border-radius:8px;box-sizing:border-box;resize:vertical}
+.plan-it textarea:focus{outline:3px solid var(--c-secondary);outline-offset:2px}
+.plan-dates{margin-top:8px}

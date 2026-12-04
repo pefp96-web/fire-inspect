@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>점검 보고서 초안(실시결과 보고서·점검표·불량 사진대장) - 소방시설 자체점검 현장 앱 | 안전관리자노트</title>
-<meta name="description" content="저장한 점검 기록으로 소방시설등 자체점검 실시결과 보고서(별지 제9호서식) 구성, 점검표 결과, 불량 목록, 불량 사진대장을 A4 인쇄용 초안으로 만듭니다.">
+<title>점검 보고서 초안(실시결과 보고서·점검표·불량 사진대장·이행계획서) - 소방시설 자체점검 현장 앱 | 안전관리자노트</title>
+<meta name="description" content="저장한 점검 기록으로 소방시설등 자체점검 실시결과 보고서(별지 제9호서식) 구성, 점검표 결과, 불량 목록, 불량 사진대장, 이행계획서(별지 제10호서식)를 A4 인쇄용 초안으로 만듭니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="app.css?v=3">
-<link rel="stylesheet" href="report.css?v=4">
+<link rel="stylesheet" href="report.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="no-print">
   <h1>소방시설 자체점검 현장 앱</h1>
-  <p>3단계: 보고서 초안 · 실시결과 보고서 · 점검표 · 불량 사진대장</p>
+  <p>3단계: 보고서 초안 · 실시결과 보고서 · 점검표 · 불량 사진대장 · 이행계획서</p>
 </header>
 <nav class="topnav no-print" aria-label="단계 이동">
   <a class="btn" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5"/></svg>1단계 건물</a>
@@ -56,6 +56,13 @@
     <p id="repState" class="ok" role="status" aria-live="polite"></p>
   </form>
 
+  <section class="card no-print" aria-labelledby="h-plan">
+    <h2 id="h-plan">이행계획서 입력 (별지 제10호서식)</h2>
+    <p class="muted small">2단계에서 X(불량)로 입력한 항목이 나옵니다. 이행 방법과 일자는 직접 적으세요. 비운 칸은 보고서에 '미입력'으로 나옵니다.</p>
+    <div id="planList"></div>
+    <p id="planState" class="ok" role="status" aria-live="polite"></p>
+  </section>
+
   <section class="card no-print" aria-labelledby="h-pro">
     <h2 id="h-pro">정식 이용 코드</h2>
     <p id="proState" class="small"></p>
@@ -79,7 +86,7 @@
 </footer>
 <script src="rules.js"></script>
 <script src="inspect-data.js?v=2"></script>
-<script src="report.js?v=3"></script>
+<script src="report.js?v=4"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
 </body>
 </html>

@@ -93,7 +93,7 @@ function openRun(rec){
 }
 function fillEqBody(k){
   var el=document.querySelector('#eq-'+k+' .eq-body'); if(el.dataset.done) return; el.dataset.done=1;
-  var h='';
+  var h='<div class="btn-row eq-na"><button type="button" class="btn" data-na-eq="'+k+'">'+SVG.na+'이 설비 미입력 항목 전체 해당없음</button></div>';
   EQ[k].units.forEach(function(u){
     var its=u.i.filter(function(it){return !(cur.type==='act'&&it[2]===1);}); if(!its.length) return;
     h+='<div class="unit"><div class="row-between unit-h"><h3>'+esc(u.c)+'. '+esc(u.n)+'</h3><button type="button" class="btn btn-sm" data-na-unit="'+esc(u.c)+'">미입력 항목 해당없음</button></div><ul class="items">';
@@ -138,6 +138,10 @@ $('eqWrap').addEventListener('click',function(e){
   var u=e.target.closest('[data-na-unit]');
   if(u){ var ul=u.closest('.unit'), n=0; ul.querySelectorAll('.it').forEach(function(li){ var c=li.dataset.c; if(!cur.res[c]||!cur.res[c].v){ cur.res[c]=cur.res[c]||{}; cur.res[c].v='NA'; n++; paintItem(li);} });
     updProg(); save(); $('saveState').textContent=n+'개 항목을 해당없음으로 저장'; return; }
+  var ne=e.target.closest('[data-na-eq]');
+  if(ne){ var kk=ne.dataset.naEq, m=0; if(!confirm(EQ[kk].name+'의 미입력 항목을 모두 해당없음으로 할까요? 이미 O·X로 누른 항목은 그대로 둡니다.')) return;
+    itemsOf(kk,cur.type).forEach(function(c){ if(!cur.res[c]||!cur.res[c].v){ cur.res[c]=cur.res[c]||{}; cur.res[c].v='NA'; m++; } });
+    ne.closest('.eq').querySelectorAll('.it').forEach(paintItem); updProg(); save(); $('saveState').textContent=m+'개 항목을 해당없음으로 저장'; return; }
   var dp=e.target.closest('[data-delp]');
   if(dp&&confirm('이 사진을 삭제할까요?')){ var li2=dp.closest('.it'), r2=cur.res[li2.dataset.c]; r2.photos=(r2.photos||[]).filter(function(x){return x!==dp.dataset.delp;}); delPhoto(dp.dataset.delp); save(); renderThumbs(li2); }
 });
@@ -162,6 +166,47 @@ $('btnExportRec').addEventListener('click',function(){
     rows.push({설비:EQ[k].name,점검번호:it[0],점검항목:it[1],결과:r.v==='O'?'O':r.v==='X'?'X':r.v==='NA'?'/':'미입력',불량내용:r.note||'',사진수:(r.photos||[]).length}); }); }); });
   var blob=new Blob([JSON.stringify({app:'fire-inspect',kind:'inspection',version:1,source:INSP_SRC,building:cur.bname,type:TYPE[cur.type],date:cur.date,exported:new Date().toISOString(),items:rows},null,2)],{type:'application/json'});
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='소방점검_'+cur.bname+'_'+cur.date+'.json'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+});
+
+/* ---------- 사진 포함 백업(JSON, 사진은 base64). 외부로 보내지 않고 기기에서 파일로만 ---------- */
+function allPhotos(){ return tx('photos','readonly',function(s){return s.getAll();}); }
+function b2u(blob){ return new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){res(fr.result);}; fr.onerror=function(){rej(fr.error);}; fr.readAsDataURL(blob); }); }
+function u2b(du){ var m=/^data:([^;,]*);base64,(.*)$/.exec(du||''); if(!m) throw new Error('사진 형식 오류'); var bin=atob(m[2]), a=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a],{type:m[1]||'image/jpeg'}); }
+function extraOf(id){ var o={}; ['fi-rep-','fi-plan-'].forEach(function(p){ var v=localStorage.getItem(p+id); if(v!=null) o[p+id]=v; }); return o; }
+$('btnBackup').addEventListener('click',function(){
+  var st=$('bkState'); st.className='ok'; st.textContent='백업 파일 만드는 중…';
+  Promise.all([allRecs(),allPhotos()]).then(function(r){ var recs=r[0]||[], phs=r[1]||[];
+    if(!recs.length){ st.textContent='백업할 점검 기록이 없습니다.'; return; }
+    return Promise.all(phs.map(function(p){ return b2u(p.blob).then(function(d){ return {id:p.id,rec:p.rec,code:p.code,at:p.at,data:d}; }); })).then(function(pp){
+      var bids=recs.map(function(x){return x.bid;}), extra={};
+      recs.forEach(function(x){ var e=extraOf(x.id); for(var k in e) extra[k]=e[k]; });
+      var out={app:'fire-inspect',kind:'backup',version:1,exported:new Date().toISOString(),buildings:blds().filter(function(b){return bids.indexOf(b.id)>=0;}),records:recs,photos:pp,extra:extra};
+      var blob=new Blob([JSON.stringify(out)],{type:'application/json'}), a=document.createElement('a'), d=new Date();
+      a.href=URL.createObjectURL(blob); a.download='소방점검_백업_'+d.toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+      st.textContent='백업 파일을 저장했습니다 · 기록 '+recs.length+'건 · 사진 '+pp.length+'장';
+    });
+  }).catch(function(e){ st.className='err'; st.textContent='백업을 만들지 못했습니다: '+(e&&e.message||e); });
+});
+$('bkIn').addEventListener('change',function(){
+  var f=this.files[0], st=$('bkState'); this.value=''; if(!f) return; st.className='ok'; st.textContent='백업 파일 읽는 중…';
+  f.text().then(function(t){ var j=JSON.parse(t);
+    if(!j||j.app!=='fire-inspect'||j.kind!=='backup'||!Array.isArray(j.records)) throw new Error('이 앱의 백업 파일이 아닙니다');
+    return allRecs().then(function(have){ var ids=have.map(function(x){return x.id;}), done=0, skip=0, chain=Promise.resolve();
+      j.records.forEach(function(rec){ if(!rec||!rec.id||!Array.isArray(rec.eq)) return;
+        chain=chain.then(function(){
+          if(ids.indexOf(rec.id)>=0 && !confirm('같은 점검 기록이 이미 있습니다: '+rec.bname+' · '+rec.date+'\n백업 내용으로 덮어쓸까요? (취소를 누르면 건너뜁니다)')){ skip++; return; }
+          return delRec(rec.id).then(function(){ return putRec(rec); }).then(function(){
+            var ps=(j.photos||[]).filter(function(p){return p.rec===rec.id;});
+            return Promise.all(ps.map(function(p){ return putPhoto({id:p.id,rec:p.rec,code:p.code,at:p.at,blob:u2b(p.data)}); }));
+          }).then(function(){ var ex=j.extra||{}; ['fi-rep-','fi-plan-'].forEach(function(pf){ if(ex[pf+rec.id]!=null) localStorage.setItem(pf+rec.id,ex[pf+rec.id]); }); done++; });
+        }); });
+      return chain.then(function(){
+        var list=blds(), add=0; (j.buildings||[]).forEach(function(b){ if(b&&b.id&&!list.some(function(x){return x.id===b.id;})){ list.push(b); add++; } });
+        if(add) localStorage.setItem(BKEY,JSON.stringify(list));
+        st.textContent='가져오기 끝 · 기록 '+done+'건'+(skip?' · 건너뜀 '+skip+'건':'')+(add?' · 건물 '+add+'개 추가':'');
+        renderRecs(); fillStart(); });
+    });
+  }).catch(function(e){ st.className='err'; st.textContent='가져오지 못했습니다: '+(e&&e.message||e); });
 });
 
 fillStart(); renderRecs();
