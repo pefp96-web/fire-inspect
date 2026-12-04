@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>현장 점검(점검표 O/X 입력) - 소방시설 자체점검 현장 앱 | 안전관리자노트</title>
+<meta name="description" content="소방시설 자체점검 점검표(별지 제4호서식) 항목을 건물의 보유 설비별로 O·X·해당없음으로 입력하고 불량 내용·사진을 기기에 저장합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header>
+  <h1>소방시설 자체점검 현장 앱</h1>
+  <p>2단계: 현장 점검 · 점검표 항목 O / X / 해당없음 입력</p>
+</header>
+<nav class="topnav" aria-label="단계 이동">
+  <a class="btn" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>1단계 건물 등록</a>
+  <a class="btn btn-primary" href="inspect.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>2단계 현장 점검</a>
+</nav>
+<main id="main">
+  <section class="card" id="secHome" aria-labelledby="h-rec">
+    <h2 id="h-rec">점검 기록</h2>
+    <ul id="recList" class="rec-list"></ul>
+    <p id="recEmpty" class="muted">아직 점검 기록이 없습니다. 아래에서 현장 점검을 시작하세요.</p>
+  </section>
+
+  <form id="startForm" class="card" novalidate aria-labelledby="h-start">
+    <h2 id="h-start">현장 점검 시작</h2>
+    <p id="noBld" class="warn-box" hidden>저장한 건물이 없습니다. <a href="./">1단계에서 건물을 등록</a>하고 보유 설비를 체크해 저장하세요.</p>
+    <div class="grid">
+      <div class="field full">
+        <label for="s_bld">건물 <span class="req">필수</span></label>
+        <select id="s_bld" required></select>
+      </div>
+      <div class="field">
+        <label for="s_date">점검일 <span class="req">필수</span></label>
+        <input id="s_date" type="date" required>
+      </div>
+      <div class="field">
+        <label for="s_who">점검자(선택)</label>
+        <input id="s_who" type="text" placeholder="예: 관리팀">
+      </div>
+    </div>
+    <fieldset class="checks">
+      <legend>점검 구분 <span class="req">필수</span></legend>
+      <label class="check"><input type="radio" name="s_type" value="act" checked> 작동점검 (● 종합점검 전용 항목 제외)</label>
+      <label class="check"><input type="radio" name="s_type" value="comp"> 종합점검 (전체 항목)</label>
+    </fieldset>
+    <fieldset class="checks">
+      <legend>점검할 설비 <span class="muted small">(1단계 '보유 설비'가 미리 체크됨)</span></legend>
+      <div id="s_eq" class="own-list"></div>
+      <p class="err" id="e_eq" hidden>점검할 설비를 하나 이상 체크하세요.</p>
+    </fieldset>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary btn-wide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>점검 시작</button>
+    </div>
+  </form>
+
+  <section id="secRun" hidden aria-labelledby="h-run">
+    <div class="card run-head">
+      <div class="row-between">
+        <h2 id="h-run">점검 중</h2>
+        <button type="button" class="btn" id="btnClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>저장하고 목록으로</button>
+      </div>
+      <p id="runInfo" class="small"></p>
+      <div class="prog" aria-hidden="true"><span id="progBar"></span></div>
+      <p id="runProg" class="prog-txt" role="status" aria-live="polite"></p>
+      <p id="saveState" class="muted small" aria-live="polite"></p>
+      <div id="eqChips" class="chips" aria-label="설비 바로가기"></div>
+    </div>
+    <div id="eqWrap"></div>
+    <div class="card">
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnExportRec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>이 점검 내보내기(JSON, 사진 제외)</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card basis" aria-labelledby="h-src">
+    <h2 id="h-src">점검표 출처</h2>
+    <ul id="srcList"></ul>
+    <p class="muted small">결과는 기본값이 '미입력'입니다. 직접 누른 항목만 O·X·해당없음으로 저장되며 자동으로 양호 처리하지 않습니다. 기록과 사진은 이 기기 브라우저(IndexedDB)에만 저장되고 서버로 보내지 않습니다.</p>
+  </section>
+</main>
+<datalist id="dlDefect"></datalist>
+<footer class="notice" role="note">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+  <p>프로그램 점검 기록 초안, 점검자가 확인 후 보고하세요.</p>
+</footer>
+<script src="rules.js"></script>
+<script src="inspect-data.js"></script>
+<script src="inspect.js"></script>
+</body>
+</html>
